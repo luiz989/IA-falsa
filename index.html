@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Descubra Seu Gênero de Filme Ideal</title>
+  <style>
+    :root {
+      --bg: #121212;
+      --container-bg: #1e1e1e;
+      --primary: #bb86fc;
+      --secondary: #03dac6;
+      --text: #e0e0e0;
+      --accent: #cf6679;
+      --card-bg: #272727;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; }
+    .container { max-width: 800px; margin: 2rem auto; padding: 1rem; background: var(--container-bg); border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+    h1 { color: var(--primary); text-align: center; margin-bottom: 1rem; }
+    .step { margin: 2rem 0; }
+    .question { font-size: 1.2rem; margin-bottom: 1rem; }
+    .options { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .options button { flex: 1; min-width: 140px; padding: 0.8rem; border: none; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; transition: transform .2s, background .3s; }
+    .options button:hover { transform: scale(1.05); background: var(--secondary); }
+    .result { margin-top: 2rem; font-size: 1.1rem; font-weight: bold; text-align: center; color: var(--secondary); }
+    section.cards { margin-top: 2rem; display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+    @media(min-width:600px) { section.cards { grid-template-columns: repeat(2,1fr); } }
+    .card { background: var(--card-bg); padding: 1rem; border-radius: 6px; box-shadow: 0 2px 6px rgba(0,0,0,0.6); }
+    .card h3 { margin-bottom: 0.5rem; color: var(--accent); }
+    .card p { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Qual Filme Combina com Você Hoje?</h1>
+    <div id="step1" class="step">
+      <p class="question">Como você está se sentindo agora?</p>
+      <div class="options">
+        <button data-step="2" data-key="animado">Animado</button>
+        <button data-step="2" data-key="pensativo">Pensativo</button>
+        <button data-step="2" data-key="nostalgico">Nostálgico</button>
+      </div>
+    </div>
+    <div id="step2" class="step" style="display:none">
+      <p class="question" id="subquestion"></p>
+      <div class="options" id="suboptions"></div>
+    </div>
+    <div id="step3" class="step" style="display:none">
+      <p class="question" id="subquestion2"></p>
+      <div class="options" id="suboptions2"></div>
+    </div>
+    <div class="result" id="response"></div>
+    <section class="cards" id="cards"></section>
+  </div>
+  <script>
+    const flow = {
+      animado: {
+        question: 'Prefere muita ação ou comédia leve?',
+        options: { acao: 'Ação', comedia: 'Comédia' },
+        next: {
+          acao: { question: 'Gosta de ficção ou cenas realistas?', options: { ficcao: 'Ficção Científica', realista: 'Thriller Policial' } },
+          comedia: { question: 'Prefere comédia romântica ou pastelão?', options: { romantica: 'Romance Cômico', pastelao: 'Comédia Pastelão' } }
+        },
+        results: { ficcao: 'Sci-Fi', realista: 'Policial', romantica: 'Romântico', pastelao: 'Humor' }
+      },
+      pensativo: {
+        question: 'Procura algo profundo ou inspirador?',
+        options: { profundo: 'Drama', inspirador: 'Biografia' },
+        next: {
+          profundo: { question: 'Foca em relacionamentos ou conflitos sociais?', options: { relacoes: 'Drama Familiar', social: 'Drama Social' } },
+          inspirador: { question: 'História real ou fictícia?', options: { real: 'Biografia Real', fic: 'Biografia Fictícia' } }
+        },
+        results: { relacoes: 'Drama', social: 'Drama Social', real: 'Biografia', fic: 'Biopic' }
+      },
+      nostalgico: {
+        question: 'Quer reviver clássicos ou descobrir algo retrô?',
+        options: { classicos: 'Clássicos', retro: 'Retrô Indie' },
+        next: {
+          classicos: { question: 'Gênero clássico favorito?', options: { musical: 'Musical Antigo', aventura: 'Aventura Clássica' } },
+          retro: { question: 'Estilo retrô: animação ou live-action?', options: { animacao: 'Animação Retrô', live: 'Cult Fora do Eixo' } }
+        },
+        results: { musical: 'Musical', aventura: 'Aventura', animacao: 'Animação', live: 'Cult' }
+      }
+    };
+
+    document.querySelectorAll('#step1 button').forEach(btn => btn.addEventListener('click', () => {
+      const key = btn.dataset.key;
+      const data = flow[key];
+      document.getElementById('step1').style.display = 'none';
+      document.getElementById('subquestion').textContent = data.question;
+      const subopts = document.getElementById('suboptions'); subopts.innerHTML = '';
+      Object.entries(data.options).forEach(([k, label]) => {
+        const b = document.createElement('button'); b.textContent = label; b.dataset.key = k;
+        b.addEventListener('click', () => showStep3(key, k)); subopts.appendChild(b);
+      });
+      document.getElementById('step2').style.display = 'block';
+    }));
+
+    function showStep3(stepKey, subKey) {
+      const data = flow[stepKey].next[subKey];
+      document.getElementById('subquestion2').textContent = data.question;
+      const subopts2 = document.getElementById('suboptions2'); subopts2.innerHTML = '';
+      Object.entries(data.options).forEach(([k, label]) => {
+        const b = document.createElement('button'); b.textContent = label; b.dataset.key = k;
+        b.addEventListener('click', () => finish(stepKey, subKey, k)); subopts2.appendChild(b);
+      });
+      document.getElementById('step3').style.display = 'block';
+      window.location.href = '#step3';
+    }
+
+    function finish(stepKey, subKey, subKey2) {
+      const genre = flow[stepKey].results[subKey2];
+      document.getElementById('response').textContent = `Recomendamos que você assista a um filme do gênero: ${genre}!`;
+      populateCards(genre);
+    }
+
+    function populateCards(genre) {
+      const cards = document.getElementById('cards'); cards.innerHTML = '';
+      const suggestions = {
+        'Sci-Fi': ['Blade Runner', 'Interestelar'],
+        'Policial': ['Seven', 'Tropa de Elite'],
+        'Romântico': ['Diário de uma Paixão', 'Questão de Tempo'],
+        'Humor': ['Superbad', 'Acho que Ele Gosta de Mim'],
+        'Drama': ['Manchester à Beira-Mar', 'O Poderoso Chefão'],
+        'Drama Social': ['Parasita', '12 Anos de Escravidão'],
+        'Biografia': ['A Teoria de Tudo', 'O Jogo da Imitação'],
+        'Biopic': ['O Grande Hotel Budapeste', 'Beleza Americana'],
+        'Musical': ['Cantando na Chuva', 'La La Land'],
+        'Aventura': ['Indiana Jones', 'O Senhor dos Anéis'],
+        'Animação': ['Toy Story', 'Akira'],
+        'Cult': ['Donnie Darko', 'Pulp Fiction']
+      };
+      (suggestions[genre] || []).forEach(title => {
+        const card = document.createElement('div'); card.className = 'card';
+        card.innerHTML = `<h3>${title}</h3><p>Um exemplar marcante do gênero ${genre}.</p>`;
+        cards.appendChild(card);
+      });
+      window.location.href = '#';
+    }
+  </script>
+</body>
+</html>
